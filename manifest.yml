@@ -1,0 +1,61 @@
+modules:
+  jira:projectPage:
+    - key: traceline-release-evidence
+      resource: main
+      resolver:
+        function: resolver
+      title: Release Evidence
+  rovo:agent:
+    - key: traceline-auditor
+      name: Traceline Auditor
+      description: Checks whether a Jira release is fully traced and ready to ship.
+      prompt: |
+        You are Traceline Auditor. Use the available actions to answer questions about release traceability.
+        Only report what the actions return. Never invent issue links.
+      conversationStarters:
+        - Ping Traceline
+      actions:
+        - spike-ping
+  action:
+    - key: spike-ping
+      name: Ping Traceline
+      function: spikePing
+      actionVerb: GET
+      description: Returns a timestamp to prove the Traceline action runs.
+      inputs:
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Any text to echo back.
+  rovo:mcp:
+    - key: traceline-mcp
+      name: Traceline
+      tools:
+        - spike-ping
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: spikePing
+      handler: index.spikePing
+resources:
+  - key: main
+    path: static/app/build
+permissions:
+  scopes:
+    - read:jira-work
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/0f09b5ac-7a91-449d-ba48-700c0f47ecdb
+  rovo:
+    tag: trace
+    description: Live release traceability and audit evidence for Jira.
+    keywords:
+      - traceability
+      - release
+      - audit
