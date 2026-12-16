@@ -133,9 +133,8 @@ export async function listSpaces() {
  */
 export async function publishEvidence(projectKey, versionId, spaceKey, context) {
   if (!spaceKey) throw new Error('Choose a Confluence space to publish to');
-  const [trace, me, spaces] = await Promise.all([
+  const [trace, spaces] = await Promise.all([
     getReleaseTrace(projectKey, versionId, context),
-    jiraRequest('/rest/api/3/myself'),
     confluenceRequest(`/wiki/api/v2/spaces?keys=${encodeURIComponent(spaceKey)}`),
   ]);
   const space = spaces.results[0];
@@ -167,7 +166,7 @@ export async function publishEvidence(projectKey, versionId, spaceKey, context) 
       parentId: parent.id,
       status: 'current',
       title,
-      body: { representation: 'storage', value: renderEvidence(trace, { generatedBy: me.displayName, generatedAt: trace.generatedAt }) },
+      body: { representation: 'storage', value: renderEvidence(trace, { accountId: context.accountId, generatedAt: trace.generatedAt }) },
     },
   });
   await setConfig(projectKey, { ...(await getConfig(projectKey)), spaceKey });
