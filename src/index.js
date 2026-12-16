@@ -4,14 +4,19 @@ import api, { route } from '@forge/api';
 
 const resolver = new Resolver();
 
-const HIERARCHY = `query traceline_hierarchy($id: ID!) {
-  jiraWorkItemHierarchy(id: $id, kinds: [CHILD, PARENT, LINKED, BLOCKS, BLOCKED_BY]) {
-    edges { node { __typename ... on JiraWorkItem { id title } } }
+const HIERARCHY = `query traceline_workHierarchy($id: ID!) {
+  jiraWorkItemHierarchy(id: $id, kinds: [LINKED]) {
+    edges { node { __typename ... on JiraWorkItem { id } } }
     pageInfo { hasNextPage endCursor }
   }
 }`;
 
-const DEV = `query traceline_dev($id: ID!) {
+const SCHEMA = `query traceline_schemaFields {
+  item: __type(name: "JiraWorkItem") { fields { name } }
+  pr: __type(name: "ExternalPullRequest") { fields { name } }
+}`;
+
+const DEV = `query traceline_devArtifacts($id: ID!) {
   jiraWorkItemDevelopmentArtifacts(id: $id) {
     edges { node { __typename ... on ExternalPullRequest { id title containerId } } }
     pageInfo { hasNextPage endCursor }
@@ -29,11 +34,14 @@ resolver.define('spikeTwg', async ({ payload, context }) => {
   const issueRes = await api.asUser().requestJira(route`/rest/api/3/issue/${payload.issueKey}?fields=summary`);
   const issue = await issueRes.json();
   const ari = `ari:cloud:jira:${context.cloudId}:issue/${issue.id}`;
-  return {
+  const result = {
     ari,
     hierarchy: await twg(HIERARCHY, { id: ari }).catch((e) => ({ error: String(e) })),
     dev: await twg(DEV, { id: ari }).catch((e) => ({ error: String(e) })),
+    children: await twg(HIERARCHY.replace('[LINKED]', '[CHILD]'), { id: ari }).catch((e) => ({ error: String(e) })),
   };
+  console.log('SPIKE_TWG ' + JSON.stringify(result));
+  return result;
 });
 
 resolver.define('getText', () => 'Hello, world!');
