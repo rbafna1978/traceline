@@ -9,10 +9,10 @@
   },
   "dependencies": {
     "@forge/api": "^8.6.1",
+    "@forge/kvs": "^2.1.5",
     "@forge/resolver": "^2.0.2"
   },
-  "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.js"
   }
 }
