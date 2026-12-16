@@ -11,7 +11,7 @@ const trace = {
   version: { id: '1', name: 'GlucoFlow 2.3' },
   unavailableKeys: [],
 };
-const meta = { generatedBy: 'Alana Grant', generatedAt: '2026-12-17T09:05:00.000Z' };
+const meta = { accountId: '5b10a2844c20165700ede21g', generatedAt: '2026-12-17T09:05:00.000Z' };
 const html = renderEvidence(trace, meta);
 
 test('page titles follow the spec exactly', () => {
@@ -21,7 +21,7 @@ test('page titles follow the spec exactly', () => {
 
 test('snapshot metadata is on the page', () => {
   assert.match(html, /GlucoFlow 2\.3/);
-  assert.match(html, /Alana Grant/);
+  assert.match(html, /<ri:user ri:account-id="5b10a2844c20165700ede21g" \/>/);
   assert.match(html, /2026-12-17 09:05 UTC/);
   assert.match(html, /75%/);
 });
