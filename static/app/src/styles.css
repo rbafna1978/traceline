@@ -107,3 +107,5 @@ select { background: var(--ds-background-input, #fff); border: 1px solid var(--d
 .gap-group .link-btn { margin-top: var(--ds-space-100, 8px); }
 .publish { margin-bottom: var(--ds-space-300, 24px); padding-bottom: var(--ds-space-200, 16px); border-bottom: 1px solid var(--ds-border, #0b120e24); }
 .publish .toolbar { margin-bottom: 0; }
+.sample { margin-bottom: var(--ds-space-200, 16px); }
+.sample .section-message .toolbar { margin: var(--ds-space-100, 8px) 0 0; }

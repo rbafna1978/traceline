@@ -51,12 +51,14 @@ resources:
 permissions:
   scopes:
     - read:jira-work
+    - write:jira-work
     - read:graph:issue:jira
     - read:graph:pull-request:external
     - storage:app
     - read:space:confluence
     - read:page:confluence
     - write:page:confluence
+    - delete:page:confluence
 app:
   runtime:
     name: nodejs24.x

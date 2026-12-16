@@ -21,14 +21,14 @@ export async function jiraRequest(path, { method = 'GET', body } = {}) {
 }
 
 /** Same as jiraRequest, for the Confluence REST API (also as the current user). */
-async function confluenceRequest(path, { method = 'GET', body } = {}) {
+export async function confluenceRequest(path, { method = 'GET', body } = {}) {
   const res = await api.asUser().requestConfluence(assumeTrustedRoute(path), {
     method,
     headers: { Accept: 'application/json', ...(body && { 'Content-Type': 'application/json' }) },
     ...(body && { body: JSON.stringify(body) }),
   });
   if (!res.ok) throw new Error(`Confluence ${method} ${path.split('?')[0]} failed: ${res.status} ${await res.text()}`);
-  return res.json();
+  return res.status === 204 ? null : res.json();
 }
 
 async function twgRequest(query, variables) {
