@@ -54,6 +54,9 @@ permissions:
     - read:graph:issue:jira
     - read:graph:pull-request:external
     - storage:app
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
 app:
   runtime:
     name: nodejs24.x

@@ -6,6 +6,7 @@ import { detectRoleMap, roleOf } from './engine/roles.js';
 import { buildTrace } from './engine/trace.js';
 import { fetchReleaseIssues, getProjectIssueTypes, listVersions as jiraListVersions } from './jira.js';
 import { fetchLinkedArtifacts } from './links.js';
+import { parentTitle, renderEvidence, snapshotTitle } from './evidence.js';
 
 // Every product call runs as the current user, so nobody sees an issue or page they could not open themselves.
 // Paths are built by our own code with encodeURIComponent / numeric ids, hence assumeTrustedRoute.
@@ -17,6 +18,17 @@ export async function jiraRequest(path, { method = 'GET', body } = {}) {
   });
   if (!res.ok) throw new Error(`Jira ${method} ${path.split('?')[0]} failed: ${res.status}`);
   return res.status === 204 ? null : res.json();
+}
+
+/** Same as jiraRequest, for the Confluence REST API (also as the current user). */
+async function confluenceRequest(path, { method = 'GET', body } = {}) {
+  const res = await api.asUser().requestConfluence(assumeTrustedRoute(path), {
+    method,
+    headers: { Accept: 'application/json', ...(body && { 'Content-Type': 'application/json' }) },
+    ...(body && { body: JSON.stringify(body) }),
+  });
+  if (!res.ok) throw new Error(`Confluence ${method} ${path.split('?')[0]} failed: ${res.status} ${await res.text()}`);
+  return res.json();
 }
 
 async function twgRequest(query, variables) {
@@ -105,4 +117,59 @@ export async function getIssueTrace(issueKey, context) {
     row: trace.rows.find(mentions) ?? null,
     gaps: trace.gaps.filter((g) => g.issueKey === issueKey),
   };
+}
+
+/** Confluence spaces the current user can see, for the publish picker. */
+export async function listSpaces() {
+  // ponytail: first 100 global spaces only; add a search box if customers have more.
+  const { results } = await confluenceRequest('/wiki/api/v2/spaces?limit=100&type=global&status=current&sort=name');
+  return results.map((s) => ({ key: s.key, name: s.name }));
+}
+
+/**
+ * Publishes an immutable evidence snapshot of a release to Confluence:
+ * one parent page per release (created once), one child page per publish.
+ * @returns {Promise<{url: string, title: string}>}
+ */
+export async function publishEvidence(projectKey, versionId, spaceKey, context) {
+  if (!spaceKey) throw new Error('Choose a Confluence space to publish to');
+  const [trace, me, spaces] = await Promise.all([
+    getReleaseTrace(projectKey, versionId, context),
+    jiraRequest('/rest/api/3/myself'),
+    confluenceRequest(`/wiki/api/v2/spaces?keys=${encodeURIComponent(spaceKey)}`),
+  ]);
+  const space = spaces.results[0];
+  if (!space) throw new Error(`Confluence space ${spaceKey} was not found or you can't see it`);
+
+  // Find or create the parent page by its exact title.
+  const pTitle = parentTitle(projectKey, trace.version.name);
+  const found = await confluenceRequest(`/wiki/api/v2/pages?space-id=${space.id}&title=${encodeURIComponent(pTitle)}&status=current`);
+  const parent =
+    found.results[0] ??
+    (await confluenceRequest('/wiki/api/v2/pages', {
+      method: 'POST',
+      body: {
+        spaceId: space.id,
+        status: 'current',
+        title: pTitle,
+        body: {
+          representation: 'storage',
+          value: '<p>Release evidence snapshots published by Traceline. Each child page is one snapshot.</p><ac:structured-macro ac:name="children" />',
+        },
+      },
+    }));
+
+  const title = snapshotTitle(projectKey, trace.version.name, trace.generatedAt);
+  const page = await confluenceRequest('/wiki/api/v2/pages', {
+    method: 'POST',
+    body: {
+      spaceId: space.id,
+      parentId: parent.id,
+      status: 'current',
+      title,
+      body: { representation: 'storage', value: renderEvidence(trace, { generatedBy: me.displayName, generatedAt: trace.generatedAt }) },
+    },
+  });
+  await setConfig(projectKey, { ...(await getConfig(projectKey)), spaceKey });
+  return { url: page._links.base + page._links.webui, title };
 }

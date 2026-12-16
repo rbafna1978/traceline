@@ -84,6 +84,56 @@ function GapList({ gaps }) {
   );
 }
 
+/** Space picker + publish button. Remembers the last space per project (saved server-side on publish). */
+function PublishBar({ versionId, disabled }) {
+  const [spaces, setSpaces] = useState(null);
+  const [spaceKey, setSpaceKey] = useState('');
+  const [state, setState] = useState({ busy: false, result: null, error: null });
+
+  useEffect(() => {
+    Promise.all([invoke('listSpaces'), invoke('getConfig')])
+      .then(([list, config]) => {
+        setSpaces(list);
+        setSpaceKey(list.some((s) => s.key === config.spaceKey) ? config.spaceKey : list[0]?.key ?? '');
+      })
+      .catch((e) => setState((st) => ({ ...st, error: e.message })));
+  }, []);
+
+  const publish = async () => {
+    setState({ busy: true, result: null, error: null });
+    try {
+      setState({ busy: false, result: await invoke('publishEvidence', { versionId, spaceKey }), error: null });
+    } catch (e) {
+      setState({ busy: false, result: null, error: e.message });
+    }
+  };
+
+  return (
+    <section className="publish" aria-label="Publish evidence to Confluence">
+      <div className="toolbar">
+        <label htmlFor="space">Confluence space</label>
+        <select id="space" value={spaceKey} onChange={(e) => setSpaceKey(e.target.value)} disabled={!spaces?.length}>
+          {spaces?.map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+        <button type="button" className="btn btn-primary" onClick={publish} disabled={disabled || state.busy || !spaceKey}>
+          {state.busy ? 'Publishing…' : 'Publish evidence'}
+        </button>
+      </div>
+      {spaces?.length === 0 && <p className="subtle">You don’t have access to any Confluence spaces, so evidence can’t be published.</p>}
+      {state.result && (
+        <SectionMessage tone="success" title="Evidence published">
+          <ItemLink item={{ title: state.result.title, url: state.result.url }} />
+        </SectionMessage>
+      )}
+      {state.error && <SectionMessage tone="danger" title="We couldn’t publish the evidence">{state.error}</SectionMessage>}
+    </section>
+  );
+}
+
 export function ReleasePage() {
   const [versions, setVersions] = useState(null);
   const [versionId, setVersionId] = useState('');
@@ -153,6 +203,7 @@ export function ReleasePage() {
         </button>
         {trace && !loading && <span className="subtle">Checked {new Date(trace.generatedAt).toLocaleTimeString()}</span>}
       </header>
+      {trace && <PublishBar versionId={versionId} disabled={loading} />}
 
       {error && (
         <SectionMessage

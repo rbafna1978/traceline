@@ -21,6 +21,12 @@ resolver.define('getConfig', ({ payload, context }) => service.getConfig(project
 
 resolver.define('setConfig', ({ payload, context }) => service.setConfig(projectKeyOf(payload, context), payload.config));
 
+resolver.define('listSpaces', () => service.listSpaces());
+
+resolver.define('publishEvidence', ({ payload, context }) =>
+  service.publishEvidence(projectKeyOf(payload, context), payload.versionId, payload.spaceKey, context),
+);
+
 export const handler = resolver.getDefinitions();
 
 // SPIKE action kept until Task 9 replaces it with the real Rovo actions.
