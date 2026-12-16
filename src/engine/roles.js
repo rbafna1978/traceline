@@ -3,6 +3,7 @@
 /**
  * Normalized Jira issue shared by the whole engine.
  * @typedef {Object} Issue
+ * @property {string} [id]           numeric Jira issue id
  * @property {string} key
  * @property {string} summary
  * @property {string} type            issue type name, e.g. "Story"

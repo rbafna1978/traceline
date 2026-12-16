@@ -8,6 +8,7 @@ const SITE = 'https://one-atlas-tbji.atlassian.net';
 
 test('normalizeIssue maps a real Jira search response', () => {
   assert.deepEqual(normalizeIssue(raw[0], SITE), {
+    id: '10169',
     key: 'MOBL-17',
     summary: 'Add security to mobile devices',
     type: 'Story',
