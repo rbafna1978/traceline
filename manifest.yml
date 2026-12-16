@@ -46,6 +46,7 @@ permissions:
     - read:jira-work
     - read:graph:issue:jira
     - read:graph:pull-request:external
+    - storage:app
 app:
   runtime:
     name: nodejs24.x
