@@ -85,19 +85,8 @@ function GapList({ gaps }) {
 }
 
 /** Space picker + publish button. Remembers the last space per project (saved server-side on publish). */
-function PublishBar({ versionId, disabled }) {
-  const [spaces, setSpaces] = useState(null);
-  const [spaceKey, setSpaceKey] = useState('');
+function PublishBar({ versionId, disabled, spaces, spaceKey, setSpaceKey }) {
   const [state, setState] = useState({ busy: false, result: null, error: null });
-
-  useEffect(() => {
-    Promise.all([invoke('listSpaces'), invoke('getConfig')])
-      .then(([list, config]) => {
-        setSpaces(list);
-        setSpaceKey(list.some((s) => s.key === config.spaceKey) ? config.spaceKey : list[0]?.key ?? '');
-      })
-      .catch((e) => setState((st) => ({ ...st, error: e.message })));
-  }, []);
 
   const publish = async () => {
     setState({ busy: true, result: null, error: null });
@@ -134,6 +123,72 @@ function PublishBar({ versionId, disabled }) {
   );
 }
 
+const SAMPLE_VERSION = 'GlucoFlow 2.3';
+
+/**
+ * Creates or removes the fictional GlucoFlow 2.3 demo release. Both are real writes to the project,
+ * so each asks for an inline confirmation first (window.confirm is blocked in the Forge iframe).
+ */
+function SampleBar({ versions, versionId, spaceKey, spaceName, onChanged }) {
+  const [confirming, setConfirming] = useState(false);
+  const [state, setState] = useState({ busy: false, error: null, done: null });
+  const hasSample = versions.some((v) => v.name === SAMPLE_VERSION);
+  const viewingSample = versions.find((v) => v.id === versionId)?.name === SAMPLE_VERSION;
+  if (hasSample && !viewingSample) return null;
+
+  const run = async () => {
+    setConfirming(false);
+    setState({ busy: true, error: null, done: null });
+    try {
+      if (hasSample) {
+        const { deleted } = await invoke('removeSample');
+        setState({ busy: false, error: null, done: `Removed ${deleted} sample work items, the release and its design pages.` });
+        onChanged(null);
+      } else {
+        const { versionId: id } = await invoke('createSample', { spaceKey });
+        setState({ busy: false, error: null, done: null });
+        onChanged(id);
+      }
+    } catch (e) {
+      setState({ busy: false, error: e.message, done: null });
+    }
+  };
+
+  const what = hasSample
+    ? 'This permanently deletes every work item labeled traceline-sample in this project, the GlucoFlow 2.3 release and the three sample design pages.'
+    : `This adds 31 fictional work items labeled traceline-sample and a GlucoFlow 2.3 release to this project, and three design pages to the ${spaceName ?? spaceKey} Confluence space.`;
+
+  return (
+    <section className="sample" aria-label="Sample release">
+      {!confirming && !state.busy && (
+        <p className="subtle">
+          {hasSample ? 'You’re viewing the GlucoFlow sample. ' : 'Want to see every kind of gap? '}
+          <button type="button" className="link-btn" onClick={() => setConfirming(true)} disabled={!hasSample && !spaceKey}>
+            {hasSample ? 'Remove sample data' : 'Try the GlucoFlow sample release'}
+          </button>
+        </p>
+      )}
+      {confirming && (
+        <SectionMessage
+          tone={hasSample ? 'warning' : 'information'}
+          title={hasSample ? 'Remove the sample data?' : 'Create the sample release?'}
+          action={
+            <div className="toolbar">
+              <button type="button" className="btn" onClick={() => setConfirming(false)}>Cancel</button>
+              <button type="button" className="btn btn-primary" onClick={run}>{hasSample ? 'Remove' : 'Create sample'}</button>
+            </div>
+          }
+        >
+          {what}
+        </SectionMessage>
+      )}
+      {state.busy && <p className="subtle" role="status">{hasSample ? 'Removing the sample…' : 'Creating the sample. This takes about 20 seconds…'}</p>}
+      {state.done && <SectionMessage tone="success" title="Sample removed">{state.done}</SectionMessage>}
+      {state.error && <SectionMessage tone="danger" title="Something went wrong with the sample">{state.error}</SectionMessage>}
+    </section>
+  );
+}
+
 export function ReleasePage() {
   const [versions, setVersions] = useState(null);
   const [versionId, setVersionId] = useState('');
@@ -141,6 +196,8 @@ export function ReleasePage() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [onlyGaps, setOnlyGaps] = useState(false);
+  const [spaces, setSpaces] = useState(null);
+  const [spaceKey, setSpaceKey] = useState('');
 
   const loadTrace = useCallback(async (id) => {
     if (!id) return;
@@ -155,25 +212,41 @@ export function ReleasePage() {
     }
   }, []);
 
+  /** Loads the release list and selects `selectId`, or the first release. */
+  const loadVersions = useCallback(
+    (selectId) =>
+      invoke('listVersions')
+        .then((v) => {
+          setVersions(v);
+          const pick = v.find((x) => x.id === selectId) ?? v[0];
+          setVersionId(pick?.id ?? '');
+          setTrace(null);
+          if (pick) loadTrace(pick.id);
+        })
+        .catch((e) => setError(e.message)),
+    [loadTrace],
+  );
+
   useEffect(() => {
-    invoke('listVersions')
-      .then((v) => {
-        setVersions(v);
-        if (v[0]) {
-          setVersionId(v[0].id);
-          loadTrace(v[0].id);
-        }
+    loadVersions();
+    Promise.all([invoke('listSpaces'), invoke('getConfig')])
+      .then(([list, config]) => {
+        setSpaces(list);
+        setSpaceKey(list.some((x) => x.key === config.spaceKey) ? config.spaceKey : list[0]?.key ?? '');
       })
-      .catch((e) => setError(e.message));
-  }, [loadTrace]);
+      .catch(() => setSpaces([])); // Confluence unavailable: publishing and the sample are disabled, tracing still works
+  }, [loadVersions]);
 
   if (versions === null && !error) return <Skeleton />;
 
   if (versions?.length === 0) {
     return (
-      <SectionMessage tone="information" title="This project has no releases yet">
-        Traceline checks one release at a time. Create a release in Jira and set it as the fix version on your work items.
-      </SectionMessage>
+      <main className="page">
+        <SectionMessage tone="information" title="This project has no releases yet">
+          Traceline checks one release at a time. Create a release in Jira and set it as the fix version on your work items, or try the sample.
+        </SectionMessage>
+        <SampleBar versions={versions} versionId="" spaceKey={spaceKey} spaceName={spaces?.find((x) => x.key === spaceKey)?.name} onChanged={loadVersions} />
+      </main>
     );
   }
 
@@ -203,7 +276,8 @@ export function ReleasePage() {
         </button>
         {trace && !loading && <span className="subtle">Checked {new Date(trace.generatedAt).toLocaleTimeString()}</span>}
       </header>
-      {trace && <PublishBar versionId={versionId} disabled={loading} />}
+      {trace && <PublishBar versionId={versionId} disabled={loading} spaces={spaces} spaceKey={spaceKey} setSpaceKey={setSpaceKey} />}
+      {versions && <SampleBar versions={versions} versionId={versionId} spaceKey={spaceKey} spaceName={spaces?.find((x) => x.key === spaceKey)?.name} onChanged={loadVersions} />}
 
       {error && (
         <SectionMessage

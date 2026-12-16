@@ -1,6 +1,7 @@
 // Forge entry points: Custom UI resolvers and Rovo actions.
 import Resolver from '@forge/resolver';
 import * as service from './service.js';
+import { createSample, removeSample } from './sample.js';
 
 const resolver = new Resolver();
 
@@ -26,6 +27,10 @@ resolver.define('listSpaces', () => service.listSpaces());
 resolver.define('publishEvidence', ({ payload, context }) =>
   service.publishEvidence(projectKeyOf(payload, context), payload.versionId, payload.spaceKey, context),
 );
+
+resolver.define('createSample', ({ payload, context }) => createSample(projectKeyOf(payload, context), payload.spaceKey));
+
+resolver.define('removeSample', ({ payload, context }) => removeSample(projectKeyOf(payload, context)));
 
 export const handler = resolver.getDefinitions();
 
