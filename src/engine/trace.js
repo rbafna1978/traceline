@@ -5,7 +5,7 @@ import { roleOf } from './roles.js';
 /**
  * @typedef {{key?: string, title: string, url: string, statusCategory?: string, unavailable?: true}} Ref
  * @typedef {{requirement: Ref, risks: Ref[], designs: Ref[], tests: (Ref & {passed: boolean})[], changes: Ref[], gapRules: string[]}} Row
- * @typedef {{rule: string, severity: 'blocker'|'warning', issueKey: string, message: string}} Gap
+ * @typedef {{rule: string, severity: 'blocker'|'warning', issueKey: string, message: string, url: string}} Gap
  * @typedef {{version: {id: string, name: string}, projectKey: string, issues: import('./roles.js').Issue[],
  *   inReleaseKeys: string[], pages: Object<string, Ref[]>, prs: Object<string, (Ref & {state: string})[]> | null}} ReleaseData
  * @typedef {{rows: Row[], gaps: Gap[], score: number|null, ready: boolean,
@@ -49,7 +49,8 @@ export function buildTrace(data, roleMap) {
   }
 
   const gaps = [];
-  const addGap = (rule, issueKey, message) => gaps.push({ rule, severity: SEVERITY[rule], issueKey, message });
+  const addGap = (rule, issueKey, message) =>
+    gaps.push({ rule, severity: SEVERITY[rule], issueKey, message, url: byKey.get(issueKey)?.url });
 
   const requirementKeys = data.inReleaseKeys.filter((k) => role(k) === 'requirement');
   const rows = requirementKeys.map((reqKey) => {

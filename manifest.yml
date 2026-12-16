@@ -5,6 +5,13 @@ modules:
       resolver:
         function: resolver
       title: Release Evidence
+  jira:issuePanel:
+    - key: traceline-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: Traceability
+      icon: resource:main;icon.svg
   rovo:agent:
     - key: traceline-auditor
       name: Traceline Auditor

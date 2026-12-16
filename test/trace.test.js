@@ -90,3 +90,8 @@ test('links to issues missing from the data are ignored', () => {
   const r = buildTrace({ ...glucoflow, issues }, glucoRoleMap);
   assert.equal(r.score, 75);
 });
+
+test('each gap carries the URL of its work item', () => {
+  const g = result.gaps.find((x) => x.issueKey === 'GF-10');
+  assert.equal(g.url, 'https://example.atlassian.net/browse/GF-10');
+});
