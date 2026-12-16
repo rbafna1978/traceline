@@ -14,6 +14,7 @@ const quote = (k) => `"${String(k).replace(/"/g, '')}"`;
 export function normalizeIssue(raw, siteUrl) {
   const f = raw.fields ?? {};
   return {
+    id: raw.id,
     key: raw.key,
     summary: f.summary ?? raw.key,
     type: f.issuetype?.name ?? '',
