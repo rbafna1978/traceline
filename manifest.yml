@@ -52,6 +52,7 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    - manage:jira-project
     - read:graph:issue:jira
     - read:graph:pull-request:external
     - storage:app
