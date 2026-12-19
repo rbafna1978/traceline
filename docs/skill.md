@@ -42,6 +42,8 @@ The first call opens an Atlassian sign-in; tools then run as you.
 | `get-issue-trace` | `issueKey` | one work item's role, links and gaps |
 | `publish-release-evidence` | `projectKey`, `versionName`, `spaceKey` | URL of a new Confluence evidence snapshot |
 
+`publish-release-evidence` creates a Confluence page as you. Unlike the Rovo agent, an MCP client may call it without asking you first, so tell your agent to confirm before publishing.
+
 ## 4. Agent skill (paste into your agent's skills or CLAUDE.md)
 
 ```markdown

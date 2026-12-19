@@ -33,7 +33,7 @@ Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/) on Forg
 | G4 | Warning | Requirement has no linked Confluence design page |
 | G5 | Warning | Change in the release is not traced to a requirement |
 | G6 | Warning | Requirement itself is not done |
-| G7 | Warning | Merged pull request with no linked requirement (needs Teamwork Graph PR data) |
+| G7 | Warning | Merged pull request with no linked requirement (planned: skipped until pull request state is available) |
 
 A release is **ready** when it has at least one requirement and zero blockers. The score is the share
 of requirements with no blocker.
@@ -47,7 +47,8 @@ of requirements with no blocker.
 
 ## Try it in two minutes
 
-1. Install Traceline on your Jira and Confluence site (install link on the Devpost page).
+1. Install Traceline in Jira (install link on the Devpost page), then connect it to Confluence on the same site
+   (Atlassian Administration → Connected apps → Traceline). It is one installation shared by both.
 2. Open any Jira software project → **Release Evidence** tab. Click **Allow access** the first time.
 3. Click **Try the GlucoFlow sample release** and confirm. About 20 seconds later you see 75% traced,
    4 blockers and 4 warnings.
@@ -71,7 +72,6 @@ of requirements with no blocker.
 | `read:space:confluence`, `read:page:confluence` | Pick a space, find the evidence parent page |
 | `write:page:confluence` | Publish evidence snapshots and sample design pages |
 | `delete:page:confluence` | Remove the sample design pages |
-| `read:graph:issue:jira`, `read:graph:pull-request:external` | Optional Teamwork Graph pull request enrichment |
 | `storage:app` | Per-project settings |
 
 ## Architecture
@@ -138,7 +138,8 @@ docs/                      Design spec, implementation plan, MCP guide, spike fi
 
 - One hop of links plus parent and child rollup; no transitive chains.
 - Up to 50 requirements per response for Rovo and MCP (the page shows all).
-- G7 needs Teamwork Graph pull request data; when it isn't available the check is skipped and the page says so.
+- G7 is skipped until pull request state is available from Atlassian's APIs; the page says so.
+- If Jira throttles a design-link lookup, that requirement is reported as "couldn't check" rather than as a G4 gap.
 
 ## License
 
