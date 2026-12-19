@@ -6,8 +6,9 @@ and the Rovo agent, using the caller's own Jira permissions.
 
 ## 1. One-time setup (site admin)
 
-A site admin must allow third-party MCP clients for the Atlassian site (Atlassian Administration →
-Rovo → MCP server settings), and Traceline must be installed on the site.
+External MCP access is off by default. A site or org admin turns it on per site in Atlassian
+Administration: **Apps → Sites → your site → Connected apps → Traceline → app details → Tools**,
+then switches on the tools to expose.
 
 ## 2. Add the server
 
