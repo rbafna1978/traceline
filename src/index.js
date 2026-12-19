@@ -34,5 +34,5 @@ resolver.define('removeSample', ({ payload, context }) => removeSample(projectKe
 
 export const handler = resolver.getDefinitions();
 
-// SPIKE action kept until Task 9 replaces it with the real Rovo actions.
-export const spikePing = async (payload) => ({ ok: true, ts: new Date().toISOString(), note: payload?.note ?? null });
+// Rovo actions (also exposed as MCP tools).
+export { getReleaseTrace, findReleaseGaps, getIssueTrace, publishReleaseEvidence } from './actions.js';

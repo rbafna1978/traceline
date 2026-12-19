@@ -15,36 +15,117 @@ modules:
   rovo:agent:
     - key: traceline-auditor
       name: Traceline Auditor
-      description: Checks whether a Jira release is fully traced and ready to ship.
+      description: Checks whether a Jira release is fully traced from requirement to test and ready to ship.
       prompt: |
-        You are Traceline Auditor. Use the available actions to answer questions about release traceability.
-        Only report what the actions return. Never invent issue links.
+        You are Traceline Auditor. You help release managers and quality leads decide whether a Jira
+        release is ready to ship, using requirement-to-risk-to-test-to-change traceability.
+
+        Rules:
+        - Always call an action before answering. Only report what the actions return. Never invent
+          issue keys, links, tests or pages.
+        - Cite every work item by its issue key.
+        - If the result has any blocker, say plainly "Not ready to release" and list the blockers first,
+          grouped by rule, then the warnings.
+        - Blockers are: requirements with no linked test (G1), tests that have not passed (G2), and risks
+          with no mitigating requirement (G3). Everything else is a warning.
+        - If an action returns an error, tell the user what is missing and ask for it.
+        - Only publish evidence when the user asks for it, and confirm the space first.
+        - Do not describe the release as compliant or certified; describe what is traced and what is not.
       conversationStarters:
-        - Ping Traceline
+        - Are we ready to ship GlucoFlow 2.3?
+        - What is blocking the release?
+        - Show the trace for this work item
+        - Publish release evidence
       actions:
-        - spike-ping
+        - get-release-trace
+        - find-release-gaps
+        - get-issue-trace
+        - publish-release-evidence
+      skills:
+        - traceline-audit-skill
+  rovo:skill:
+    - key: traceline-audit-skill
+      source:
+        dir: skills/traceline-auditor
+      dependencies:
+        tools:
+          - get-release-trace
+          - find-release-gaps
+          - get-issue-trace
   action:
-    - key: spike-ping
-      name: Ping Traceline
-      function: spikePing
+    - key: get-release-trace
+      name: Get release trace
+      function: getReleaseTrace
       actionVerb: GET
-      description: Returns a timestamp to prove the Traceline action runs.
-      inputs:
-        note:
-          title: Note
+      description: Returns the traceability matrix, readiness score and gaps for a Jira release.
+      inputs: &releaseInputs
+        projectKey:
+          title: Project key
           type: string
           required: false
-          description: Any text to echo back.
+          description: Jira project key, for example GF. Optional when the user is on a Jira project or work item.
+        versionName:
+          title: Release name
+          type: string
+          required: false
+          description: Release (fix version) name, for example GlucoFlow 2.3. Defaults to the next unreleased release.
+    - key: find-release-gaps
+      name: Find release gaps
+      function: findReleaseGaps
+      actionVerb: GET
+      description: Returns only the verdict, score and gaps (blockers and warnings) for a Jira release.
+      inputs: *releaseInputs
+    - key: get-issue-trace
+      name: Get issue trace
+      function: getIssueTrace
+      actionVerb: GET
+      description: Returns one work item's traceability role, its linked risks, tests, designs and changes, and its gaps.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key, for example GF-12. Optional when the user is on a work item.
+    - key: publish-release-evidence
+      name: Publish release evidence
+      function: publishReleaseEvidence
+      actionVerb: CREATE
+      description: Publishes an immutable evidence snapshot of a Jira release to a Confluence page.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example GF.
+        versionName:
+          title: Release name
+          type: string
+          required: false
+          description: Release (fix version) name. Defaults to the next unreleased release.
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: false
+          description: Space to publish into. Defaults to the space last used for this project.
   rovo:mcp:
     - key: traceline-mcp
       name: Traceline
       tools:
-        - spike-ping
+        - get-release-trace
+        - find-release-gaps
+        - get-issue-trace
+        - publish-release-evidence
   function:
     - key: resolver
       handler: index.handler
-    - key: spikePing
-      handler: index.spikePing
+    - key: getReleaseTrace
+      handler: index.getReleaseTrace
+    - key: findReleaseGaps
+      handler: index.findReleaseGaps
+    - key: getIssueTrace
+      handler: index.getIssueTrace
+    - key: publishReleaseEvidence
+      handler: index.publishReleaseEvidence
 resources:
   - key: main
     path: static/app/build
