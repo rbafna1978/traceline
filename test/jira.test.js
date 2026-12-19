@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { normalizeIssue, searchAll, fetchReleaseIssues } from '../src/jira.js';
 
 const raw = JSON.parse(readFileSync(new URL('./fixtures/raw-issues.json', import.meta.url)));
-const SITE = 'https://one-atlas-tbji.atlassian.net';
+const SITE = 'https://example.atlassian.net';
 
 test('normalizeIssue maps a real Jira search response', () => {
   assert.deepEqual(normalizeIssue(raw[0], SITE), {

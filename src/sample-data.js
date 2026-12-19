@@ -1,4 +1,4 @@
-// The fictional "GlucoFlow 2.3" insulin pump firmware release used for demos.
+// The fictional "Dosaro 2.3" insulin pump firmware release used for demos.
 // Pure data + planning: no Forge calls, so the plan is unit tested against the real trace engine.
 // It plants one case of every gap rule (G7 needs a real merged PR, so it is not planted):
 //   G1: R10 has no test; R12's only test hangs off a risk, not the requirement
@@ -8,7 +8,7 @@
 // Expected result: 12 requirements, 9 traced, score 75%.
 
 export const SAMPLE_LABEL = 'traceline-sample';
-export const SAMPLE_VERSION = 'GlucoFlow 2.3';
+export const SAMPLE_VERSION = 'Dosaro 2.3';
 
 const REQUIREMENTS = [
   'Deliver basal insulin at the programmed rate within ±5%',
@@ -16,7 +16,7 @@ const REQUIREMENTS = [
   'Cap any single bolus at the configured maximum dose',
   'Alarm when the reservoir falls below 10 units',
   'Log every delivery event with a tamper-evident timestamp',
-  'Pair with the GlucoFlow app over Bluetooth LE with bonding',
+  'Pair with the Dosaro app over Bluetooth LE with bonding',
   'Reject firmware images without a valid signature',
   'Show remaining battery life on the home screen',
   'Pause delivery when the sensor reports a low glucose reading',
@@ -58,9 +58,9 @@ const CHANGES = {
 
 // Three design pages; every requirement except R8 links one (G4 on R8).
 const PAGES = [
-  { ref: 'P1', title: 'GlucoFlow 2.3 — Delivery engine design', reqs: [1, 2, 3, 9, 10, 12] },
-  { ref: 'P2', title: 'GlucoFlow 2.3 — Alarms and logging design', reqs: [4, 5, 11] },
-  { ref: 'P3', title: 'GlucoFlow 2.3 — Connectivity and security design', reqs: [6, 7] },
+  { ref: 'P1', title: 'Dosaro 2.3 — Delivery engine design', reqs: [1, 2, 3, 9, 10, 12] },
+  { ref: 'P2', title: 'Dosaro 2.3 — Alarms and logging design', reqs: [4, 5, 11] },
+  { ref: 'P3', title: 'Dosaro 2.3 — Connectivity and security design', reqs: [6, 7] },
 ];
 
 /**

@@ -123,10 +123,10 @@ function PublishBar({ versionId, disabled, spaces, spaceKey, setSpaceKey }) {
   );
 }
 
-const SAMPLE_VERSION = 'GlucoFlow 2.3';
+const SAMPLE_VERSION = 'Dosaro 2.3';
 
 /**
- * Creates or removes the fictional GlucoFlow 2.3 demo release. Both are real writes to the project,
+ * Creates or removes the fictional Dosaro 2.3 demo release. Both are real writes to the project,
  * so each asks for an inline confirmation first (window.confirm is blocked in the Forge iframe).
  */
 function SampleBar({ versions, versionId, spaceKey, spaceName, onChanged }) {
@@ -157,16 +157,16 @@ function SampleBar({ versions, versionId, spaceKey, spaceName, onChanged }) {
   };
 
   const what = hasSample
-    ? 'This permanently deletes every work item labeled traceline-sample in this project, the GlucoFlow 2.3 release and the three sample design pages.'
-    : `This adds 31 fictional work items labeled traceline-sample and a GlucoFlow 2.3 release to this project, and three design pages to the ${spaceName ?? spaceKey} Confluence space.`;
+    ? 'This permanently deletes every work item labeled traceline-sample in this project, the Dosaro 2.3 release and the three sample design pages.'
+    : `This adds 31 fictional work items labeled traceline-sample and a Dosaro 2.3 release to this project, and three design pages to the ${spaceName ?? spaceKey} Confluence space.`;
 
   return (
     <section className="sample" aria-label="Sample release">
       {!confirming && !state.busy && (
         <p className="subtle">
-          {hasSample ? 'You’re viewing the GlucoFlow sample. ' : 'Want to see every kind of gap? '}
+          {hasSample ? 'You’re viewing the Dosaro sample. ' : 'Want to see every kind of gap? '}
           <button type="button" className="link-btn" onClick={() => setConfirming(true)} disabled={!hasSample && !spaceKey}>
-            {hasSample ? 'Remove sample data' : 'Try the GlucoFlow sample release'}
+            {hasSample ? 'Remove sample data' : 'Try the Dosaro sample release'}
           </button>
           {!hasSample && !spaceKey && <span> (needs access to a Confluence space for its design pages)</span>}
         </p>

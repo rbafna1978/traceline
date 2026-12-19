@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildTrace } from '../src/engine/trace.js';
-import { glucoflow, glucoRoleMap } from './fixtures/glucoflow.js';
+import { dosaro, dosaroRoleMap } from './fixtures/dosaro.js';
 
-const result = buildTrace(glucoflow, glucoRoleMap);
+const result = buildTrace(dosaro, dosaroRoleMap);
 const gapsFor = (rule) => result.gaps.filter((g) => g.rule === rule).map((g) => g.issueKey).sort();
 const row = (key) => result.rows.find((r) => r.requirement.key === key);
 
@@ -73,21 +73,21 @@ test('rows carry their gap rules and design pages', () => {
 });
 
 test('no PR data skips G7 and marks PRs unavailable', () => {
-  const r = buildTrace({ ...glucoflow, prs: null }, glucoRoleMap);
+  const r = buildTrace({ ...dosaro, prs: null }, dosaroRoleMap);
   assert.equal(r.gaps.filter((g) => g.rule === 'G7').length, 0);
   assert.equal(r.prsAvailable, false);
 });
 
 test('a release with no requirements has a null score and is not ready', () => {
-  const r = buildTrace({ ...glucoflow, issues: [], inReleaseKeys: [] }, glucoRoleMap);
+  const r = buildTrace({ ...dosaro, issues: [], inReleaseKeys: [] }, dosaroRoleMap);
   assert.equal(r.score, null);
   assert.equal(r.ready, false);
   assert.equal(r.rows.length, 0);
 });
 
 test('links to issues missing from the data are ignored', () => {
-  const issues = glucoflow.issues.map((i) => (i.key === 'GF-6' ? { ...i, links: [...i.links, { key: 'OTHER-9', linkType: 'Relates' }] } : i));
-  const r = buildTrace({ ...glucoflow, issues }, glucoRoleMap);
+  const issues = dosaro.issues.map((i) => (i.key === 'GF-6' ? { ...i, links: [...i.links, { key: 'OTHER-9', linkType: 'Relates' }] } : i));
+  const r = buildTrace({ ...dosaro, issues }, dosaroRoleMap);
   assert.equal(r.score, 75);
 });
 
@@ -97,7 +97,7 @@ test('each gap carries the URL of its work item', () => {
 });
 
 test('unknown design links (failed fetch) skip G4 and are counted instead', () => {
-  const r = buildTrace({ ...glucoflow, pages: { ...glucoflow.pages, 'GF-8': null } }, glucoRoleMap);
+  const r = buildTrace({ ...dosaro, pages: { ...dosaro.pages, 'GF-8': null } }, dosaroRoleMap);
   assert.equal(r.gaps.some((g) => g.rule === 'G4' && g.issueKey === 'GF-8'), false);
   assert.equal(r.designsUnknown, 1);
   assert.equal(result.designsUnknown, 0);

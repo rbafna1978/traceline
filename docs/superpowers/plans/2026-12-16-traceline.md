@@ -15,7 +15,7 @@
 - Forge only, no external backend, no API keys, no own LLM calls.
 - All product API calls `asUser()`; never `asApp()` for reads that reach the user.
 - Gap rule IDs, severities and messages exactly as the spec table (G1–G7). Score = traced reqs ÷ all reqs ×100, rounded; ready = zero blockers.
-- Role labels: `trace-requirement`, `trace-risk`, `trace-test`. Sample label: `traceline-sample`. Sample version name: `GlucoFlow 2.3`.
+- Role labels: `trace-requirement`, `trace-risk`, `trace-test`. Sample label: `traceline-sample`. Sample version name: `Dosaro 2.3`.
 - Evidence page titles: parent `Release Evidence — {projectKey} {versionName}`, snapshot `Release Evidence — {projectKey} {versionName} — {YYYY-MM-DD HH:mm} UTC`.
 - JQL always uses version **id**, never name.
 - `app.rovo` block required (tag ≤ 8 chars, description ≤ 100, keywords ≤ 50 chars total) because of `rovo:mcp`/`rovo:skill`.
@@ -69,7 +69,7 @@ Skills: test-driven-development, ponytail.
 
 Skills: test-driven-development.
 
-**Files:** Create `src/engine/trace.js`, `test/trace.test.js`, `test/fixtures/glucoflow.js` (in-memory release with one of each gap — reused by Tasks 7 and 8).
+**Files:** Create `src/engine/trace.js`, `test/trace.test.js`, `test/fixtures/dosaro.js` (in-memory release with one of each gap — reused by Tasks 7 and 8).
 
 **Interfaces:**
 - Consumes: `roleOf`, `Issue`.
@@ -144,16 +144,16 @@ Skills: ui-ux-pro-max, atlassian-design, dataviz, design:ux-copy, modern-web-gui
 
 **Interfaces:**
 - Produces: `renderEvidence(trace, {generatedBy, generatedAt}) → string` (Confluence storage format XHTML, pure); `publishEvidence(projectKey, versionId, spaceKey) → {url, title}` (find/create parent page by exact title in space via `/wiki/api/v2/pages?title=`, then create child snapshot; v2 API).
-- [ ] Tests on `renderEvidence(glucoflowTrace)`: contains snapshot metadata, every requirement key, every gap message; HTML-escapes `<script>` in a summary; status macro colors green/red per row.
+- [ ] Tests on `renderEvidence(dosaroTrace)`: contains snapshot metadata, every requirement key, every gap message; HTML-escapes `<script>` in a summary; status macro colors green/red per row.
 - [ ] Fail → implement → pass → publish once on dev site, open page → commit.
 
 ### Task 8: Sample project create/remove
 
-**Files:** Create `src/sample.js`, `src/sample-data.js` (GlucoFlow content: ~12 reqs, 5 risks, 14 tests, 8 changes, 3 design pages, gaps exactly as `test/fixtures/glucoflow.js`), `test/sample.test.js`.
+**Files:** Create `src/sample.js`, `src/sample-data.js` (Dosaro content: ~12 reqs, 5 risks, 14 tests, 8 changes, 3 design pages, gaps exactly as `test/fixtures/dosaro.js`), `test/sample.test.js`.
 
 **Interfaces:**
 - Produces: `createSample(projectKey, spaceKey) → {versionId, created: number}`; `removeSample(projectKey) → {deleted: number}`.
-- Uses the project's existing issue types: picks first of Story/Task for all, roles via labels; creates version `GlucoFlow 2.3`, issues, links (`Relates` link type, or first available), remote links to created Confluence pages; transitions issues to Done where the fixture says done (first transition into statusCategory done).
+- Uses the project's existing issue types: picks first of Story/Task for all, roles via labels; creates version `Dosaro 2.3`, issues, links (`Relates` link type, or first available), remote links to created Confluence pages; transitions issues to Done where the fixture says done (first transition into statusCategory done).
 - [ ] Test (pure): `planSample(availableTypes, linkTypes) → ops[]` produces counts above and every issue labeled `traceline-sample`. Then run on dev site in a fresh project: trace result rules match fixture (G1–G6 each present). Remove → zero `traceline-sample` issues, version gone. Commit.
 
 ### Task 9: Rovo agent, actions, skill, MCP
@@ -168,7 +168,7 @@ Skills: forge-app-builder.
 - `rovo:agent` "Auditor": prompt from `prompts/auditor.md` — never invent links; only report what actions return; always cite issue keys; say "not ready" when any blocker. Conversation starters: "Are we ready to ship {version}?", "What is blocking the release?", "Show the trace for this issue", "Publish release evidence".
 - `rovo:skill` `traceline-auditor` with `dependencies.tools` = the 3 GET actions.
 - `rovo:mcp` key `traceline-mcp`, name `Traceline`, tools = all 4 actions. `app.rovo`: tag `trace`, short description, keywords `traceability, release, audit`.
-- [ ] Deploy; in Rovo chat ask "Are we ready to ship GlucoFlow 2.3?" → answer lists blockers with keys matching UI. From Claude Code via MCP, call `find-release-gaps` → same gaps. Commit.
+- [ ] Deploy; in Rovo chat ask "Are we ready to ship Dosaro 2.3?" → answer lists blockers with keys matching UI. From Claude Code via MCP, call `find-release-gaps` → same gaps. Commit.
 
 ### Task 10: Config (P2 — cut first if behind schedule)
 

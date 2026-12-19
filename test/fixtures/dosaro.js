@@ -1,4 +1,4 @@
-// In-memory GlucoFlow 2.3 release with exactly one planted case per gap rule.
+// In-memory Dosaro 2.3 release with exactly one planted case per gap rule.
 // Expected: 12 requirements, 9 traced (score 75), 4 blockers, 5 warnings.
 //   G1: GF-10 (no test), GF-12 (test reaches it only through a risk)
 //   G2: GF-11 (GF-31 not passed)
@@ -65,8 +65,8 @@ const page = (n) => [{ title: `Design ${n}`, url: `https://example.atlassian.net
 const pages = {};
 for (const n of [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12]) pages[`GF-${n}`] = page(n);
 
-export const glucoflow = {
-  version: { id: V, name: 'GlucoFlow 2.3' },
+export const dosaro = {
+  version: { id: V, name: 'Dosaro 2.3' },
   projectKey: 'GF',
   issues: [...requirements, ...tests, ...risks, ...changes],
   inReleaseKeys: [...requirements, ...risks, ...changes].filter((i) => i.fixVersionIds.includes(V)).map((i) => i.key),
@@ -78,4 +78,4 @@ export const glucoflow = {
 };
 
 // Role map where every issue is typed "Task" and roles come from labels.
-export const glucoRoleMap = { task: 'change' };
+export const dosaroRoleMap = { task: 'change' };

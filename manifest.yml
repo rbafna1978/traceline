@@ -32,7 +32,7 @@ modules:
         - Only publish evidence when the user asks for it, and confirm the space first.
         - Do not describe the release as compliant or certified; describe what is traced and what is not.
       conversationStarters:
-        - Are we ready to ship GlucoFlow 2.3?
+        - Are we ready to ship Dosaro 2.3?
         - What is blocking the release?
         - Show the trace for this work item
         - Publish release evidence
@@ -68,7 +68,7 @@ modules:
           title: Release name
           type: string
           required: false
-          description: Release (fix version) name, for example GlucoFlow 2.3. Defaults to the next unreleased release.
+          description: Release (fix version) name, for example Dosaro 2.3. Defaults to the next unreleased release.
     - key: find-release-gaps
       name: Find release gaps
       function: findReleaseGaps

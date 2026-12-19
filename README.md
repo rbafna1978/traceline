@@ -19,9 +19,9 @@ Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/) on Forg
 | **Jira project page** "Release Evidence" | Pick a release. See the share of requirements traced, blocker and warning counts, every gap grouped by rule, and the traceability matrix (requirement → risks, design pages, tests, changes). |
 | **Jira issue panel** "Traceability" | On any work item: its role, its release score, its own gaps and everything linked to it. |
 | **Confluence** | "Publish evidence" creates an immutable snapshot page under a per-release parent page, credited to the person who published it. |
-| **Rovo agent** "Traceline Auditor" | Ask "Are we ready to ship GlucoFlow 2.3?" and get the verdict, score and blockers by issue key. |
+| **Rovo agent** "Traceline Auditor" | Ask "Are we ready to ship Dosaro 2.3?" and get the verdict, score and blockers by issue key. |
 | **MCP tools** | The same four actions for Claude Code, Cursor or any MCP client. See [docs/skill.md](docs/skill.md). |
-| **Sample release** | One click creates a fictional insulin-pump release ("GlucoFlow 2.3") with one example of every gap, and one click removes it. |
+| **Sample release** | One click creates a fictional insulin-pump release ("Dosaro 2.3") with one example of every gap, and one click removes it. |
 
 ### Gap rules
 
@@ -50,10 +50,10 @@ of requirements with no blocker.
 1. Install Traceline in Jira (install link on the Devpost page), then connect it to Confluence on the same site
    (Atlassian Administration → Connected apps → Traceline). It is one installation shared by both.
 2. Open any Jira software project → **Release Evidence** tab. Click **Allow access** the first time.
-3. Click **Try the GlucoFlow sample release** and confirm. About 20 seconds later you see 75% traced,
+3. Click **Try the Dosaro sample release** and confirm. About 20 seconds later you see 75% traced,
    4 blockers and 4 warnings.
 4. Click **Publish evidence**, then open the Confluence page from the success message.
-5. Open Rovo, pick **Traceline Auditor**, and ask "Are we ready to ship GlucoFlow 2.3?".
+5. Open Rovo, pick **Traceline Auditor**, and ask "Are we ready to ship Dosaro 2.3?".
 6. When done, click **Remove sample data**.
 
 ## Security and data
@@ -92,7 +92,7 @@ src/actions.js Rovo actions + MCP tools ─┤
 ```
 
 The engine is pure JavaScript with no Forge imports, so every rule is tested against a fixture
-release (`test/fixtures/glucoflow.js`). The UI, the Rovo agent and the MCP tools all call the same
+release (`test/fixtures/dosaro.js`). The UI, the Rovo agent and the MCP tools all call the same
 service functions, so they always give the same answer.
 
 ## Develop

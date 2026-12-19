@@ -14,8 +14,8 @@ const plan = planSample(types, ['Blocks', 'Relates']);
 const byLabel = (l) => plan.issues.filter((i) => i.labels.includes(l));
 
 test('plan has the spec counts', () => {
-  assert.equal(plan.version, 'GlucoFlow 2.3');
-  assert.equal(SAMPLE_VERSION, 'GlucoFlow 2.3');
+  assert.equal(plan.version, 'Dosaro 2.3');
+  assert.equal(SAMPLE_VERSION, 'Dosaro 2.3');
   assert.equal(byLabel('trace-requirement').length, 12);
   assert.equal(byLabel('trace-risk').length, 4);
   assert.equal(byLabel('trace-test').length, 11);

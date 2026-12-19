@@ -1,7 +1,7 @@
 # Spike findings (Task 0) — 2026-12-16
 
-Site: https://one-atlas-tbji.atlassian.net (cloudId d343f19a-3075-4bdf-99a9-bc1e5f533b37)
-App: traceline, id `0f09b5ac-7a91-449d-ba48-700c0f47ecdb`, dev env `48578e21-0c41-4188-b27d-d31eb4b16fef`
+Site: a free Atlassian developer site (Jira + Confluence)
+App: traceline, id `0f09b5ac-7a91-449d-ba48-700c0f47ecdb`
 Toolchain: Node 24.24.0 (nvm default), Forge CLI 16.2.0, runtime `nodejs24.x`.
 
 | Surface | Result | Notes |
