@@ -1,4 +1,4 @@
-// Creates and removes the GlucoFlow 2.3 demo release inside the current project, as the current user.
+// Creates and removes the Dosaro 2.3 demo release inside the current project, as the current user.
 // The shape of the sample lives in sample-data.js (unit tested); this file only talks to Jira and Confluence.
 import { kvs } from '@forge/kvs';
 import { searchAll } from './jira.js';

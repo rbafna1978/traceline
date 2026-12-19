@@ -4,7 +4,7 @@ import { compactTrace, cloudIdOf } from '../src/compact.js';
 
 const ref = (key) => ({ key, title: `T ${key}`, url: `https://x/browse/${key}`, statusCategory: 'done' });
 const trace = {
-  version: { id: '1', name: 'GlucoFlow 2.3' },
+  version: { id: '1', name: 'Dosaro 2.3' },
   projectKey: 'GF',
   score: 75,
   ready: false,
@@ -32,7 +32,7 @@ test('rows become key lists and are capped at 50 with a note', () => {
 
 test('cloudId comes from context or from the installation ARI', () => {
   assert.equal(cloudIdOf({ cloudId: 'abc' }), 'abc');
-  assert.equal(cloudIdOf({ installContext: 'ari:cloud:jira::site/d343f19a' }), 'd343f19a');
+  assert.equal(cloudIdOf({ installContext: 'ari:cloud:jira::site/c0ffee12' }), 'c0ffee12');
 });
 
 test('gaps are capped at 50 for agents, with the total kept', () => {

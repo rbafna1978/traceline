@@ -103,9 +103,9 @@ Role detection order (first match wins): config override → label (`trace-requi
 5. `rovo:mcp` exposing the same read tools (+ publish), and `skill.md` in the repo describing when to call them.
 6. Teamwork Graph: read relationships to find Confluence pages and PRs linked to issues; fallback to Jira remote links and dev-status if TWG is unavailable on a site.
 
-## Sample project ("GlucoFlow insulin pump firmware v2.3", fictional)
+## Sample project ("Dosaro insulin pump firmware v2.3", fictional)
 
-Created on demand from the project page **inside the current project** (no new project, no admin scopes): ~12 requirements, 5 risks, 14 tests, 8 changes, 3 Confluence design pages, a Fix Version "GlucoFlow 2.3", with deliberate gaps (one of each rule) so the demo shows every state. Uses whatever issue types exist plus role labels, so it needs no issue-type admin. Every sample issue carries the label `traceline-sample`; a "Remove sample data" button deletes them, the version and the pages. *(Builder's call.)*
+Created on demand from the project page **inside the current project** (no new project, no admin scopes): ~12 requirements, 5 risks, 14 tests, 8 changes, 3 Confluence design pages, a Fix Version "Dosaro 2.3", with deliberate gaps (one of each rule) so the demo shows every state. Uses whatever issue types exist plus role labels, so it needs no issue-type admin. Every sample issue carries the label `traceline-sample`; a "Remove sample data" button deletes them, the version and the pages. *(Builder's call.)*
 
 ## Demo story (video, ≤ 4:30)
 

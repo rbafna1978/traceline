@@ -2,25 +2,25 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildTrace } from '../src/engine/trace.js';
 import { renderEvidence, parentTitle, snapshotTitle } from '../src/evidence.js';
-import { glucoflow, glucoRoleMap } from './fixtures/glucoflow.js';
+import { dosaro, dosaroRoleMap } from './fixtures/dosaro.js';
 
 // The service layer adds version, projectKey and generatedAt before rendering.
 const trace = {
-  ...buildTrace(glucoflow, glucoRoleMap),
+  ...buildTrace(dosaro, dosaroRoleMap),
   projectKey: 'GF',
-  version: { id: '1', name: 'GlucoFlow 2.3' },
+  version: { id: '1', name: 'Dosaro 2.3' },
   unavailableKeys: [],
 };
 const meta = { accountId: '5b10a2844c20165700ede21g', generatedAt: '2026-12-17T09:05:00.000Z' };
 const html = renderEvidence(trace, meta);
 
 test('page titles follow the spec exactly', () => {
-  assert.equal(parentTitle('GF', 'GlucoFlow 2.3'), 'Release Evidence — GF GlucoFlow 2.3');
-  assert.equal(snapshotTitle('GF', 'GlucoFlow 2.3', '2026-12-17T09:05:00.000Z'), 'Release Evidence — GF GlucoFlow 2.3 — 2026-12-17 09:05 UTC');
+  assert.equal(parentTitle('GF', 'Dosaro 2.3'), 'Release Evidence — GF Dosaro 2.3');
+  assert.equal(snapshotTitle('GF', 'Dosaro 2.3', '2026-12-17T09:05:00.000Z'), 'Release Evidence — GF Dosaro 2.3 — 2026-12-17 09:05 UTC');
 });
 
 test('snapshot metadata is on the page', () => {
-  assert.match(html, /GlucoFlow 2\.3/);
+  assert.match(html, /Dosaro 2\.3/);
   assert.match(html, /<ri:user ri:account-id="5b10a2844c20165700ede21g" \/>/);
   assert.match(html, /2026-12-17 09:05 UTC/);
   assert.match(html, /75%/);
