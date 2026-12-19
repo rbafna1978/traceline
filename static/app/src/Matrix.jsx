@@ -38,7 +38,7 @@ function RowStatus({ gapRules }) {
 
 export function Matrix({ rows }) {
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Traceability matrix, scrolls horizontally">
       <table className="matrix">
         <caption className="visually-hidden">Requirements with their risks, design documents, tests and changes</caption>
         <thead>
