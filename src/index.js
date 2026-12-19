@@ -5,8 +5,9 @@ import { createSample, removeSample } from './sample.js';
 
 const resolver = new Resolver();
 
-// The project page and issue panel pass their own project/issue through context; payload can override.
-const projectKeyOf = (payload, context) => payload?.projectKey ?? context.extension?.project?.key;
+// The project always comes from Jira's own context, never from the browser, so a user cannot
+// read or change another project's data by editing the request.
+const projectKeyOf = (_payload, context) => context.extension?.project?.key;
 
 resolver.define('listVersions', ({ payload, context }) => service.listVersions(projectKeyOf(payload, context)));
 
@@ -19,8 +20,6 @@ resolver.define('getIssueTrace', ({ payload, context }) =>
 );
 
 resolver.define('getConfig', ({ payload, context }) => service.getConfig(projectKeyOf(payload, context)));
-
-resolver.define('setConfig', ({ payload, context }) => service.setConfig(projectKeyOf(payload, context), payload.config));
 
 resolver.define('listSpaces', () => service.listSpaces());
 
