@@ -12,11 +12,20 @@ async function inBatches(items, size, fn) {
   for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(fn));
 }
 
-/** Moves an issue to the first transition that lands in a "done" status, if the workflow has one. */
+/**
+ * Moves an issue to the first transition that lands in a "done" status. Returns false instead of
+ * throwing when the workflow has none or refuses (for example a required resolution screen).
+ */
 async function transitionToDone(key) {
-  const { transitions } = await jiraRequest(`/rest/api/3/issue/${key}/transitions`);
-  const done = transitions.find((t) => t.to?.statusCategory?.key === 'done');
-  if (done) await jiraRequest(`/rest/api/3/issue/${key}/transitions`, json('POST', { transition: { id: done.id } }));
+  try {
+    const { transitions } = await jiraRequest(`/rest/api/3/issue/${key}/transitions`);
+    const done = transitions.find((t) => t.to?.statusCategory?.key === 'done');
+    if (!done) return false;
+    await jiraRequest(`/rest/api/3/issue/${key}/transitions`, json('POST', { transition: { id: done.id } }));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -41,8 +50,9 @@ export async function createSample(projectKey, spaceKey) {
 
   // 1. The release and the design pages.
   const version = await jiraRequest('/rest/api/3/version', json('POST', { name: SAMPLE_VERSION, projectId: Number(project.id) }));
+  // Pages in parallel: the whole sample has to finish inside Forge's 25-second resolver limit.
   const pages = {};
-  for (const p of plan.pages) {
+  await Promise.all(plan.pages.map(async (p) => {
     const page = await confluenceRequest('/wiki/api/v2/pages', {
       method: 'POST',
       body: {
@@ -53,7 +63,7 @@ export async function createSample(projectKey, spaceKey) {
       },
     });
     pages[p.ref] = { id: page.id, url: page._links.base + page._links.webui, title: p.title };
-  }
+  }));
   // Remember what we made, so "Remove sample" can clean up even if a later step fails.
   await kvs.set(`sample:${projectKey}`, { versionId: version.id, pageIds: Object.values(pages).map((p) => p.id) });
 
@@ -75,16 +85,19 @@ export async function createSample(projectKey, spaceKey) {
   if (bulk.errors?.length) throw new Error(`Jira refused ${bulk.errors.length} sample issues: ${JSON.stringify(bulk.errors[0].elementErrors)}`);
   const keyOf = Object.fromEntries(plan.issues.map((i, n) => [i.ref, bulk.issues[n].key]));
 
-  // 3. Links, design-page remote links, and Done transitions.
-  await inBatches(plan.links, 8, ([a, b]) =>
-    jiraRequest('/rest/api/3/issueLink', json('POST', { type: { name: plan.linkType }, inwardIssue: { key: keyOf[a] }, outwardIssue: { key: keyOf[b] } })),
-  );
-  await inBatches(plan.pageLinks, 8, ([ref, pageRef]) =>
-    jiraRequest(`/rest/api/3/issue/${keyOf[ref]}/remotelink`, json('POST', { object: { url: pages[pageRef].url, title: pages[pageRef].title } })),
-  );
-  await inBatches(plan.issues.filter((i) => i.done), 8, (i) => transitionToDone(keyOf[i.ref]));
+  // 3. Links, design-page remote links and Done transitions, as three concurrent streams.
+  let notDone = 0;
+  await Promise.all([
+    inBatches(plan.links, 8, ([a, b]) =>
+      jiraRequest('/rest/api/3/issueLink', json('POST', { type: { name: plan.linkType }, inwardIssue: { key: keyOf[a] }, outwardIssue: { key: keyOf[b] } })),
+    ),
+    inBatches(plan.pageLinks, 8, ([ref, pageRef]) =>
+      jiraRequest(`/rest/api/3/issue/${keyOf[ref]}/remotelink`, json('POST', { object: { url: pages[pageRef].url, title: pages[pageRef].title } })),
+    ),
+    inBatches(plan.issues.filter((i) => i.done), 8, async (i) => { if (!(await transitionToDone(keyOf[i.ref]))) notDone += 1; }),
+  ]);
 
-  return { versionId: version.id, created: plan.issues.length };
+  return { versionId: version.id, created: plan.issues.length, notDone };
 }
 
 /** Deletes every issue labeled traceline-sample in the project, the sample release and its design pages. */
