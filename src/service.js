@@ -6,6 +6,7 @@ import { detectRoleMap, roleOf } from './engine/roles.js';
 import { buildTrace } from './engine/trace.js';
 import { fetchReleaseIssues, getProjectIssueTypes, listVersions as jiraListVersions } from './jira.js';
 import { fetchLinkedArtifacts } from './links.js';
+import { readJson } from './http.js';
 import { parentTitle, renderEvidence, snapshotTitle } from './evidence.js';
 
 // Every product call runs as the current user, so nobody sees an issue or page they could not open themselves.
@@ -17,7 +18,7 @@ export async function jiraRequest(path, { method = 'GET', body } = {}) {
     ...(body && { body }),
   });
   if (!res.ok) throw new Error(`Jira ${method} ${path.split('?')[0]} failed: ${res.status}`);
-  return res.status === 204 ? null : res.json();
+  return readJson(res);
 }
 
 /** Same as jiraRequest, for the Confluence REST API (also as the current user). */
@@ -28,7 +29,7 @@ export async function confluenceRequest(path, { method = 'GET', body } = {}) {
     ...(body && { body: JSON.stringify(body) }),
   });
   if (!res.ok) throw new Error(`Confluence ${method} ${path.split('?')[0]} failed: ${res.status} ${await res.text()}`);
-  return res.status === 204 ? null : res.json();
+  return readJson(res);
 }
 
 async function twgRequest(query, variables) {
