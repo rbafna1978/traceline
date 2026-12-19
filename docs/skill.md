@@ -7,8 +7,9 @@ and the Rovo agent, using the caller's own Jira permissions.
 ## 1. One-time setup (site admin)
 
 External MCP access is off by default. A site or org admin turns it on per site in Atlassian
-Administration: **Apps → Sites → your site → Connected apps → Traceline → app details → Tools**,
-then switches on the tools to expose.
+Administration: **Apps → Sites → your site → Connected apps → Traceline → View app details**, then
+under **Tools** selects **Enable tools** ("Expose tools to MCP-compatible apps"). If Traceline is
+installed in both Jira and Confluence, enable it on each installation.
 
 ## 2. Add the server
 
