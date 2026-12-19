@@ -23,8 +23,9 @@ export function compactTrace(trace) {
     verdict: trace.ready ? 'Ready to release' : 'Not ready to release',
     scorePercent: trace.score,
     counts: trace.counts,
-    gaps: trace.gaps.map(({ rule, severity, issueKey, message }) => ({ rule, severity, issueKey, message })),
+    gaps: trace.gaps.slice(0, MAX_ROWS).map(({ rule, severity, issueKey, message }) => ({ rule, severity, issueKey, message })),
     rows,
+    ...(trace.gaps.length > MAX_ROWS && { gapsNote: `Showing ${MAX_ROWS} of ${trace.gaps.length} gaps` }),
     ...(trace.rows.length > MAX_ROWS && { note: `Showing ${MAX_ROWS} of ${trace.rows.length} requirements` }),
     generatedAt: trace.generatedAt,
   };
