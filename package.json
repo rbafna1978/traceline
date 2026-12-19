@@ -1,6 +1,6 @@
 {
   "name": "traceline",
-  "version": "1.1.21",
+  "version": "0.9.0",
   "license": "MIT",
   "private": true,
   "devDependencies": {
@@ -13,6 +13,13 @@
     "@forge/resolver": "^2.0.2"
   },
   "scripts": {
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.js"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.js",
+    "build": "npm run build --prefix static/app",
+    "lint": "forge lint",
+    "deploy:dev": "npm run build && forge deploy -e development --non-interactive"
+  },
+  "description": "Live release traceability and audit evidence for Jira, with a Rovo agent and MCP tools.",
+  "engines": {
+    "node": ">=24.22"
   }
 }
