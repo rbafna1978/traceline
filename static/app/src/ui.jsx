@@ -62,7 +62,7 @@ export function SectionMessage({ tone = 'information', title, children, action }
 
 export function Skeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading release evidence">
+    <div role="status" aria-busy="true" aria-label="Loading release evidence">
       <div className="skeleton skeleton-hero" />
       <div className="skeleton skeleton-row" />
       <div className="skeleton skeleton-row" />

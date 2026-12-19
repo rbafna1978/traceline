@@ -166,6 +166,7 @@ function SampleBar({ versions, versionId, spaceKey, spaceName, onChanged }) {
           <button type="button" className="link-btn" onClick={() => setConfirming(true)} disabled={!hasSample && !spaceKey}>
             {hasSample ? 'Remove sample data' : 'Try the GlucoFlow sample release'}
           </button>
+          {!hasSample && !spaceKey && <span> (needs access to a Confluence space for its design pages)</span>}
         </p>
       )}
       {confirming && (

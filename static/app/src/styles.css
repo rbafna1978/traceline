@@ -109,3 +109,6 @@ select { background: var(--ds-background-input, #fff); border: 1px solid var(--d
 .publish .toolbar { margin-bottom: 0; }
 .sample { margin-bottom: var(--ds-space-200, 16px); }
 .sample .section-message .toolbar { margin: var(--ds-space-100, 8px) 0 0; }
+/* WCAG 2.2 target size: text buttons get at least 24px of hit area. */
+.link-btn { min-height: 24px; }
+.table-wrap:focus-visible { outline: 2px solid var(--ds-border-focused, #4688ec); outline-offset: 2px; }
