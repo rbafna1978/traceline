@@ -52,6 +52,7 @@ export function buildTrace(data, roleMap) {
   const addGap = (rule, issueKey, message) =>
     gaps.push({ rule, severity: SEVERITY[rule], issueKey, message, url: byKey.get(issueKey)?.url });
 
+  let unknownDesigns = 0;
   const requirementKeys = data.inReleaseKeys.filter((k) => role(k) === 'requirement');
   const rows = requirementKeys.map((reqKey) => {
     const req = byKey.get(reqKey);
@@ -62,13 +63,17 @@ export function buildTrace(data, roleMap) {
     const ofRole = (r) => [...reach].filter((k) => role(k) === r).sort().map((k) => byKey.get(k));
 
     const tests = ofRole('test').map((t) => ({ ...refOf(t), passed: t.statusCategory === 'done' }));
-    const designs = [reqKey, ...kids].flatMap((k) => data.pages?.[k] ?? []);
+    const designLists = [reqKey, ...kids].map((k) => (data.pages && k in data.pages ? data.pages[k] : []));
+    const designs = designLists.flatMap((d) => d ?? []);
+    // A failed lookup (null) means "unknown", never "missing": count it instead of raising G4.
+    const designsUnknown = designs.length === 0 && designLists.includes(null);
+    if (designsUnknown) unknownDesigns += 1;
     const before = gaps.length;
 
     if (tests.length === 0) addGap('G1', reqKey, `${reqKey} has no linked test`);
     const failing = tests.filter((t) => !t.passed).map((t) => t.key);
     if (failing.length) addGap('G2', reqKey, `${reqKey} has tests that have not passed: ${failing.join(', ')}`);
-    if (designs.length === 0) addGap('G4', reqKey, `${reqKey} has no linked design document`);
+    if (designs.length === 0 && !designsUnknown) addGap('G4', reqKey, `${reqKey} has no linked design document`);
     if (req.statusCategory !== 'done') addGap('G6', reqKey, `${reqKey} is not done`);
 
     return {
@@ -105,5 +110,6 @@ export function buildTrace(data, roleMap) {
     ready: rows.length > 0 && blockers === 0,
     counts: { requirements: rows.length, blockers, warnings: gaps.length - blockers },
     prsAvailable: data.prs != null,
+    designsUnknown: unknownDesigns,
   };
 }

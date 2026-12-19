@@ -95,3 +95,10 @@ test('each gap carries the URL of its work item', () => {
   const g = result.gaps.find((x) => x.issueKey === 'GF-10');
   assert.equal(g.url, 'https://example.atlassian.net/browse/GF-10');
 });
+
+test('unknown design links (failed fetch) skip G4 and are counted instead', () => {
+  const r = buildTrace({ ...glucoflow, pages: { ...glucoflow.pages, 'GF-8': null } }, glucoRoleMap);
+  assert.equal(r.gaps.some((g) => g.rule === 'G4' && g.issueKey === 'GF-8'), false);
+  assert.equal(r.designsUnknown, 1);
+  assert.equal(result.designsUnknown, 0);
+});

@@ -28,13 +28,8 @@ export async function confluenceRequest(path, { method = 'GET', body } = {}) {
     headers: { Accept: 'application/json', ...(body && { 'Content-Type': 'application/json' }) },
     ...(body && { body: JSON.stringify(body) }),
   });
-  if (!res.ok) throw new Error(`Confluence ${method} ${path.split('?')[0]} failed: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`Confluence ${method} ${path.split('?')[0]} failed: ${res.status} ${(await res.text()).slice(0, 200)}`);
   return readJson(res);
-}
-
-async function twgRequest(query, variables) {
-  const res = await api.asUser().requestTeamworkGraph(query, variables);
-  return res.json();
 }
 
 async function siteUrl() {
@@ -42,16 +37,10 @@ async function siteUrl() {
   return info.baseUrl;
 }
 
-const DEFAULT_CONFIG = { roleOverrides: {}, disabledRules: [], spaceKey: '' };
-
+// Per-project settings. Only the last Confluence space used for publishing is kept; it is written
+// by publishEvidence after a successful publish, never directly by the browser.
 export async function getConfig(projectKey) {
-  return { ...DEFAULT_CONFIG, ...((await kvs.get(`config:${projectKey}`)) ?? {}) };
-}
-
-export async function setConfig(projectKey, config) {
-  const merged = { ...(await getConfig(projectKey)), ...config };
-  await kvs.set(`config:${projectKey}`, merged);
-  return merged;
+  return { spaceKey: '', ...((await kvs.get(`config:${projectKey}`)) ?? {}) };
 }
 
 export const listVersions = (projectKey) => jiraListVersions(projectKey, jiraRequest);
@@ -67,29 +56,25 @@ export async function findVersion(projectKey, versionIdOrName) {
  * Full trace for one release.
  * @param {string} projectKey
  * @param {string} versionId
- * @param {{cloudId: string}} context Forge invocation context
  */
-export async function getReleaseTrace(projectKey, versionId, context) {
-  const [base, types, config, versions] = await Promise.all([
+export async function getReleaseTrace(projectKey, versionId) {
+  const [base, types, versions] = await Promise.all([
     siteUrl(),
     getProjectIssueTypes(projectKey, jiraRequest),
-    getConfig(projectKey),
     listVersions(projectKey),
   ]);
   const version = versions.find((v) => v.id === String(versionId));
   if (!version) throw new Error(`Release ${versionId} was not found in ${projectKey}`);
 
-  const roleMap = detectRoleMap(types, config.roleOverrides);
+  const roleMap = detectRoleMap(types);
   const { issues, inReleaseKeys, unavailableKeys } = await fetchReleaseIssues(projectKey, version.id, jiraRequest, base);
-  // Only requirements and their children can carry design pages; only in-release issues can carry PRs that matter.
+  // Design pages matter on requirements (and their children, which are in-release or linked).
   const artifactIssues = issues.filter((i) => inReleaseKeys.includes(i.key) || roleOf(i, roleMap) === 'requirement');
-  const { pages, prs } = await fetchLinkedArtifacts(artifactIssues, { request: jiraRequest, twg: twgRequest, cloudId: context.cloudId });
+  const { pages, prs } = await fetchLinkedArtifacts(artifactIssues, { request: jiraRequest });
 
   const trace = buildTrace({ version, projectKey, issues, inReleaseKeys, pages, prs }, roleMap);
-  const disabled = new Set(config.disabledRules);
   return {
     ...trace,
-    gaps: trace.gaps.filter((g) => !disabled.has(g.rule)),
     version,
     projectKey,
     unavailableKeys,
@@ -101,8 +86,8 @@ export async function getReleaseTrace(projectKey, versionId, context) {
 export async function getIssueTrace(issueKey, context) {
   const issue = await jiraRequest(`/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=fixVersions,project,issuetype,labels`);
   const projectKey = issue.fields.project.key;
-  const [types, config] = await Promise.all([getProjectIssueTypes(projectKey, jiraRequest), getConfig(projectKey)]);
-  const role = roleOf({ type: issue.fields.issuetype?.name, labels: issue.fields.labels }, detectRoleMap(types, config.roleOverrides));
+  const types = await getProjectIssueTypes(projectKey, jiraRequest);
+  const role = roleOf({ type: issue.fields.issuetype?.name, labels: issue.fields.labels }, detectRoleMap(types));
   const versionId = issue.fields.fixVersions?.[0]?.id;
   if (!versionId) return { issueKey, projectKey, role, version: null, row: null, gaps: [] };
 
@@ -170,6 +155,6 @@ export async function publishEvidence(projectKey, versionId, spaceKey, context) 
       body: { representation: 'storage', value: renderEvidence(trace, { accountId: context.accountId, generatedAt: trace.generatedAt }) },
     },
   });
-  await setConfig(projectKey, { ...(await getConfig(projectKey)), spaceKey });
+  await kvs.set(`config:${projectKey}`, { ...(await getConfig(projectKey)), spaceKey });
   return { url: page._links.base + page._links.webui, title };
 }

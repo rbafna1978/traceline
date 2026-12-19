@@ -34,3 +34,10 @@ test('cloudId comes from context or from the installation ARI', () => {
   assert.equal(cloudIdOf({ cloudId: 'abc' }), 'abc');
   assert.equal(cloudIdOf({ installContext: 'ari:cloud:jira::site/d343f19a' }), 'd343f19a');
 });
+
+test('gaps are capped at 50 for agents, with the total kept', () => {
+  const many = { ...trace, gaps: Array.from({ length: 70 }, (_, i) => ({ rule: 'G4', severity: 'warning', issueKey: `GF-${i}`, message: 'm' })) };
+  const c = compactTrace(many);
+  assert.equal(c.gaps.length, 50);
+  assert.match(c.gapsNote, /50 of 70/);
+});

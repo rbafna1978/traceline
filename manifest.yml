@@ -134,8 +134,6 @@ permissions:
     - read:jira-work
     - write:jira-work
     - manage:jira-project
-    - read:graph:issue:jira
-    - read:graph:pull-request:external
     - storage:app
     - read:space:confluence
     - read:page:confluence
@@ -147,6 +145,12 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/0f09b5ac-7a91-449d-ba48-700c0f47ecdb
+  # One installation: Jira is required, Confluence connects to the same install (one agent, one storage).
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   rovo:
     tag: trace
     description: Live release traceability and audit evidence for Jira.

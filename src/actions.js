@@ -33,7 +33,9 @@ async function traceFor({ projectKey, versionName, ctx }) {
   const version = await service.findVersion(projectKey, versionName);
   if (!version) {
     const names = (await service.listVersions(projectKey)).map((v) => v.name);
-    throw new Error(`No release named "${versionName}" in ${projectKey}. Releases: ${names.join(', ') || 'none'}`);
+    throw new Error(versionName
+      ? `No release named "${versionName}" in ${projectKey}. Releases: ${names.join(', ') || 'none'}`
+      : `${projectKey} has no releases yet`);
   }
   return service.getReleaseTrace(projectKey, version.id, ctx);
 }

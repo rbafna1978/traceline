@@ -145,8 +145,10 @@ function SampleBar({ versions, versionId, spaceKey, spaceName, onChanged }) {
         setState({ busy: false, error: null, done: `Removed ${deleted} sample work items, the release and its design pages.` });
         onChanged(null);
       } else {
-        const { versionId: id } = await invoke('createSample', { spaceKey });
-        setState({ busy: false, error: null, done: null });
+        const { versionId: id, notDone } = await invoke('createSample', { spaceKey });
+        // Some workflows refuse a plain move to Done; the sample still works, a few extra gaps show.
+        const note = notDone ? `${notDone} sample work items couldn’t be moved to Done by this project’s workflow, so a few extra gaps show.` : null;
+        setState({ busy: false, error: null, done: note });
         onChanged(id);
       }
     } catch (e) {
@@ -166,6 +168,7 @@ function SampleBar({ versions, versionId, spaceKey, spaceName, onChanged }) {
           <button type="button" className="link-btn" onClick={() => setConfirming(true)} disabled={!hasSample && !spaceKey}>
             {hasSample ? 'Remove sample data' : 'Try the GlucoFlow sample release'}
           </button>
+          {!hasSample && !spaceKey && <span> (needs access to a Confluence space for its design pages)</span>}
         </p>
       )}
       {confirming && (
@@ -312,7 +315,8 @@ export function ReleasePage() {
               <Matrix rows={rows} />
             </>
           )}
-          {!trace.prsAvailable && <p className="subtle">Pull request data isn’t available on this site, so the merged-code check was skipped.</p>}
+          {!trace.prsAvailable && <p className="subtle">Pull request data isn’t available yet, so the merged-code check (G7) was skipped.</p>}
+          {trace.designsUnknown > 0 && <p className="subtle">Design links couldn’t be read for {trace.designsUnknown} requirements, so they weren’t checked for G4. Reload to try again.</p>}
           {trace.unavailableKeys?.length > 0 && (
             <p className="subtle">{trace.unavailableKeys.length} linked work items weren’t visible to you and were left out.</p>
           )}
