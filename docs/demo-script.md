@@ -1,12 +1,10 @@
-# Video script: Traceline (target 4:30, hard limit 5:00)
+# Demo script: Traceline (about 4:30)
 
 About 430 words of voiceover (about 3.5 minutes spoken), leaving room for pauses on screen. Record the screen first, then read the voiceover over it.
 
 **Before recording**
 - Use the production install (no "Dev" badge) on project MSD with the Dosaro 2.3 sample loaded.
-- Delete the two old GlucoFlow evidence pages in the Employee Onboarding space, so no other product name shows.
 - Close unrelated tabs and turn off notifications. Use light theme, browser zoom 110%.
-- Rules: upload to YouTube as public, no copyrighted music, no third-party logos. For the MCP scene, keep the terminal plain (hide app names and banners) and call it "an MCP client in my terminal".
 
 ---
 
