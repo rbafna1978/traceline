@@ -10,7 +10,7 @@ It is out of date the day it is finished.
 Traceline builds that matrix live from Jira, flags every gap, and publishes a dated evidence snapshot
 to Confluence in one click. The same checks are available to Rovo and, through MCP, to any coding agent.
 
-Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com/) on Forge.
+A personal project built on [Atlassian Forge](https://developer.atlassian.com/platform/forge/). It runs entirely on Atlassian's infrastructure.
 
 ## What it does
 
@@ -47,8 +47,8 @@ of requirements with no blocker.
 
 ## Try it in two minutes
 
-1. Install Traceline in Jira (install link on the Devpost page), then connect it to Confluence on the same site
-   (Atlassian Administration → Connected apps → Traceline). It is one installation shared by both.
+1. Deploy and install your own copy (see [Develop](#develop)) in Jira, then connect it to Confluence on the same
+   site. It is one installation shared by both.
 2. Open any Jira software project → **Release Evidence** tab. Click **Allow access** the first time.
 3. Click **Try the Dosaro sample release** and confirm. About 20 seconds later you see 75% traced,
    4 blockers and 4 warnings.
@@ -125,7 +125,7 @@ src/engine/                Pure traceability engine
 static/app/                Custom UI (Vite + React)
 skills/traceline-auditor/  Rovo skill instructions
 test/                      Unit tests and fixtures
-docs/                      Design spec, implementation plan, MCP guide, spike findings
+docs/                      Design notes, MCP client guide, demo script
 ```
 
 ### Contributing

@@ -1,4 +1,4 @@
-# Release Evidence — Design (Codegeist 2026)
+# Traceline design
 
 Working name: **Traceline**. Category: Apps for Specialized Industries. Solo entry; voiceover by the entrant.
 
@@ -8,7 +8,6 @@ Software teams in regulated industries (medical devices under IEC 62304 / FDA, a
 
 Traceline builds that traceability live from what the team already records in Jira, Confluence and Bitbucket, shows the gaps while there is still time to fix them, and produces the evidence document auditors ask for in one click.
 
-The why for us: win a Codegeist grand prize in this category, plus one bonus. All judging criteria are equal (tech, design, impact, innovation, presentation), and judges install the app on their own site.
 
 ## Who it is for
 
@@ -25,7 +24,7 @@ The why for us: win a Codegeist grand prize in this category, plus one bonus. Al
 5. Rovo agent "Auditor" answering readiness and trace questions, backed by reusable Rovo actions other agents can call.
 6. The same tools exposed via `rovo:mcp`, plus an open-source `skill.md` for Claude Code / Cursor users.
 7. Teamwork Graph: consume cross-product relationships (Jira ↔ Confluence ↔ PRs) for the trace.
-8. Works on a judge's own project with zero configuration when possible, and offers a one-click **sample project** so judges see the full story in under a minute.
+8. Works on any company-managed project with zero configuration when possible, and offers a one-click **sample project** so anyone can see the full story in under a minute.
 
 ## Non-goals
 
@@ -52,7 +51,7 @@ The why for us: win a Codegeist grand prize in this category, plus one bonus. Al
 ## Approaches considered
 
 1. **Forge app with a deterministic rule engine + Custom UI + Rovo layer on top** — chosen. Trace and gaps are computed by tested code; Rovo agent and MCP call the same functions. Explainable, testable, scores well on "not a shallow wrapper".
-2. **Rovo agent only, LLM infers the trace from search** — rejected. Non-deterministic, unverifiable for an audit, and exactly the "shallow wrapper" judges mark down.
+2. **Rovo agent only, LLM infers the trace from search** — rejected. Non-deterministic, unverifiable for an audit, and too shallow to trust.
 3. **External backend (remote) doing graph analysis** — rejected. Breaks zero-config install, adds hosting, loses "Runs on Atlassian".
 
 ## Domain model
